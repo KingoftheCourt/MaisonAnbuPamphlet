@@ -30,7 +30,6 @@
       -webkit-tap-highlight-color: transparent;
     }
 
-    /* ── Background leaf texture ── */
     body::before {
       content: '';
       position: fixed;
@@ -50,31 +49,99 @@
       height: 64px;
       display: flex;
       align-items: center;
-      justify-content: center;
+      justify-content: space-between;
+      padding: 0 16px;
       z-index: 100;
-      background: rgba(250,246,239,0.92);
+      background: rgba(250,246,239,0.94);
       backdrop-filter: blur(12px);
       border-bottom: 1px solid rgba(184,151,90,0.2);
     }
 
     .logo-text {
       font-family: 'Cormorant Garamond', serif;
-      font-size: 1.5rem;
+      font-size: 1.45rem;
       font-weight: 600;
       color: var(--green-dark);
       letter-spacing: 0.12em;
       text-transform: uppercase;
     }
+    .logo-text span { color: var(--gold); }
 
-    .logo-text span {
-      color: var(--gold);
+    /* ── Language Toggle Pill ── */
+    .lang-toggle {
+      display: flex;
+      align-items: center;
+      background: var(--cream-deep);
+      border: 1.5px solid rgba(184,151,90,0.3);
+      border-radius: 30px;
+      padding: 3px;
+      gap: 2px;
+      position: relative;
     }
 
-    /* ── Slide container ── */
+    .lang-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.72rem;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      padding: 5px 13px;
+      border-radius: 24px;
+      color: var(--text-mid);
+      transition: color 0.25s;
+      position: relative;
+      z-index: 1;
+    }
+    .lang-btn.active { color: white; }
+
+    /* sliding pill background */
+    .lang-slider {
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      height: calc(100% - 6px);
+      width: calc(50% - 3px);
+      background: var(--green-dark);
+      border-radius: 22px;
+      transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      z-index: 0;
+    }
+    body.lang-en .lang-slider { transform: translateX(calc(100% + 2px)); }
+
+    /* ── Language-aware elements ── */
+    .t-en { display: none; }
+    .t-fr { display: block; }
+    body.lang-en .t-fr { display: none; }
+    body.lang-en .t-en { display: block; }
+    /* inline spans */
+    span.t-fr { display: inline; }
+    span.t-en { display: none; }
+    body.lang-en span.t-fr { display: none; }
+    body.lang-en span.t-en { display: inline; }
+
+    /* fade when language switches */
+    .slide-content { animation: langFade 0.3s ease; }
+    @keyframes langFade {
+      from { opacity: 0.4; transform: translateY(3px); }
+      to   { opacity: 1;   transform: translateY(0); }
+    }
+
+    /* ── Progress bar ── */
+    .progress-bar {
+      position: fixed;
+      top: 64px; left: 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--gold-light), var(--green-light));
+      z-index: 200;
+      transition: width 0.5s cubic-bezier(0.77, 0, 0.175, 1);
+    }
+
+    /* ── Slider ── */
     .slider-wrapper {
       position: fixed;
-      top: 64px;
-      bottom: 80px;
+      top: 64px; bottom: 80px;
       left: 0; right: 0;
       overflow: hidden;
       z-index: 1;
@@ -83,7 +150,7 @@
     .slider-track {
       display: flex;
       height: 100%;
-      width: 300%; /* 3 slides */
+      width: 300%;
       transition: transform 0.5s cubic-bezier(0.77, 0, 0.175, 1);
     }
 
@@ -97,7 +164,7 @@
     }
     .slide::-webkit-scrollbar { display: none; }
 
-    /* ── Cards inside slides ── */
+    /* ── Cards ── */
     .card {
       background: rgba(255,255,255,0.72);
       backdrop-filter: blur(8px);
@@ -108,20 +175,18 @@
       box-shadow: 0 4px 24px rgba(45,74,45,0.07), 0 1px 4px rgba(184,151,90,0.1);
     }
 
-    /* ── Slide 1 – Cover ── */
+    /* ── Cover ── */
     .cover-slide {
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       text-align: center;
-      gap: 0;
       padding-top: 20px;
     }
 
     .cover-emblem {
-      width: 110px;
-      height: 110px;
+      width: 110px; height: 110px;
       margin-bottom: 20px;
       filter: drop-shadow(0 4px 16px rgba(184,151,90,0.3));
       animation: floatUp 0.8s ease both;
@@ -139,56 +204,44 @@
       color: var(--green-dark);
       letter-spacing: 0.1em;
       line-height: 1;
-      animation: floatUp 0.8s 0.15s ease both;
+      animation: floatUp 0.8s 0.1s ease both;
     }
 
-    .cover-subtitle {
-      font-size: 0.78rem;
-      font-weight: 400;
+    .cover-sub {
+      font-size: 0.74rem;
       letter-spacing: 0.22em;
       text-transform: uppercase;
       color: var(--gold);
       margin-top: 8px;
-      margin-bottom: 28px;
-      animation: floatUp 0.8s 0.25s ease both;
-    }
-
-    .cover-tagline-fr {
-      font-family: 'Cormorant Garamond', serif;
-      font-size: 1.18rem;
-      font-style: italic;
-      color: var(--text-mid);
-      line-height: 1.6;
-      max-width: 300px;
-      margin-bottom: 14px;
-      animation: floatUp 0.8s 0.35s ease both;
-    }
-
-    .cover-tagline-en {
-      font-size: 0.82rem;
-      color: var(--text-mid);
-      line-height: 1.6;
-      max-width: 300px;
-      opacity: 0.75;
-      animation: floatUp 0.8s 0.45s ease both;
+      margin-bottom: 22px;
+      animation: floatUp 0.8s 0.2s ease both;
     }
 
     .cover-divider {
-      width: 48px;
-      height: 1px;
+      width: 48px; height: 1px;
       background: linear-gradient(90deg, transparent, var(--gold), transparent);
-      margin: 20px 0;
+      margin-bottom: 20px;
+      animation: floatUp 0.8s 0.25s ease both;
+    }
+
+    .cover-tagline {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.15rem;
+      font-style: italic;
+      color: var(--text-mid);
+      line-height: 1.65;
+      max-width: 300px;
       animation: floatUp 0.8s 0.3s ease both;
     }
 
     .cover-year {
-      font-size: 0.7rem;
-      letter-spacing: 0.3em;
+      font-size: 0.67rem;
+      letter-spacing: 0.28em;
       text-transform: uppercase;
       color: var(--gold);
       opacity: 0.7;
-      margin-top: 24px;
-      animation: floatUp 0.8s 0.55s ease both;
+      margin-top: 20px;
+      animation: floatUp 0.8s 0.4s ease both;
     }
 
     .swipe-hint {
@@ -196,116 +249,94 @@
       flex-direction: column;
       align-items: center;
       gap: 6px;
-      margin-top: 32px;
-      animation: floatUp 0.8s 0.7s ease both;
+      margin-top: 28px;
+      animation: floatUp 0.8s 0.6s ease both;
     }
 
     .swipe-hint-text {
-      font-size: 0.7rem;
+      font-size: 0.67rem;
       letter-spacing: 0.2em;
       text-transform: uppercase;
       color: var(--gold);
-      opacity: 0.6;
+      opacity: 0.55;
     }
 
-    .swipe-arrow {
-      display: flex;
-      gap: 6px;
-    }
-
+    .swipe-arrow { display: flex; gap: 6px; }
     .swipe-arrow span {
       display: block;
-      width: 7px;
-      height: 7px;
+      width: 7px; height: 7px;
       border-right: 1.5px solid var(--gold);
       border-top: 1.5px solid var(--gold);
       transform: rotate(45deg);
-      opacity: 0.4;
       animation: arrowPulse 1.6s ease infinite;
     }
-
-    .swipe-arrow span:nth-child(2) { animation-delay: 0.2s; opacity: 0.6; }
-    .swipe-arrow span:nth-child(3) { animation-delay: 0.4s; opacity: 0.9; }
-
+    .swipe-arrow span:nth-child(2) { animation-delay: 0.2s; }
+    .swipe-arrow span:nth-child(3) { animation-delay: 0.4s; }
     @keyframes arrowPulse {
-      0%, 100% { opacity: 0.2; } 50% { opacity: 0.9; }
+      0%, 100% { opacity: 0.15; } 50% { opacity: 0.9; }
     }
 
-    /* ── Slide 2 – Mission ── */
+    /* ── Content typography ── */
     .section-label {
-      font-size: 0.65rem;
+      font-size: 0.63rem;
       letter-spacing: 0.3em;
       text-transform: uppercase;
       color: var(--gold);
       margin-bottom: 6px;
     }
 
-    .section-title-fr {
+    .section-title {
       font-family: 'Cormorant Garamond', serif;
       font-size: 2rem;
       font-weight: 400;
       color: var(--green-dark);
       line-height: 1.1;
-      margin-bottom: 4px;
+      margin-bottom: 16px;
     }
 
-    .section-title-en {
-      font-size: 0.75rem;
-      letter-spacing: 0.15em;
-      text-transform: uppercase;
-      color: var(--gold);
-      opacity: 0.7;
-      margin-bottom: 20px;
-    }
-
-    .body-fr {
+    .body-text {
       font-family: 'Cormorant Garamond', serif;
-      font-size: 1.08rem;
-      line-height: 1.75;
+      font-size: 1.05rem;
+      line-height: 1.78;
       color: var(--text);
-      margin-bottom: 14px;
+      margin-bottom: 10px;
     }
-
-    .body-en {
-      font-size: 0.82rem;
+    body.lang-en .body-text {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.85rem;
       line-height: 1.7;
-      color: var(--text-mid);
-      opacity: 0.8;
     }
 
+    /* ── Anbu meaning card ── */
     .anbu-meaning {
-      background: linear-gradient(135deg, rgba(184,151,90,0.12), rgba(138,171,122,0.08));
+      background: linear-gradient(135deg, rgba(184,151,90,0.11), rgba(138,171,122,0.07));
       border-left: 3px solid var(--gold);
       border-radius: 0 14px 14px 0;
-      padding: 18px 20px;
-      margin-top: 4px;
     }
 
     .anbu-word {
       font-family: 'Cormorant Garamond', serif;
-      font-size: 2.2rem;
+      font-size: 2.3rem;
       font-weight: 300;
       color: var(--gold);
-      letter-spacing: 0.15em;
+      letter-spacing: 0.12em;
       display: block;
-      margin-bottom: 6px;
+      margin-bottom: 8px;
     }
 
-    /* ── Slide 3 – Programs & Contact ── */
+    /* ── Programs ── */
     .program-item {
       display: flex;
       gap: 14px;
       padding: 16px 0;
       border-bottom: 1px solid rgba(184,151,90,0.15);
     }
-
     .program-item:last-child { border-bottom: none; padding-bottom: 0; }
 
     .program-icon {
-      width: 36px;
-      height: 36px;
+      width: 36px; height: 36px;
       border-radius: 10px;
-      background: linear-gradient(135deg, var(--gold-pale), rgba(138,171,122,0.2));
+      background: linear-gradient(135deg, var(--gold-pale), rgba(138,171,122,0.18));
       display: flex;
       align-items: center;
       justify-content: center;
@@ -313,21 +344,19 @@
       font-size: 1rem;
     }
 
-    .program-fr {
+    .program-text {
       font-family: 'Cormorant Garamond', serif;
-      font-size: 0.98rem;
-      line-height: 1.5;
-      color: var(--text);
-      margin-bottom: 5px;
-    }
-
-    .program-en {
-      font-size: 0.78rem;
+      font-size: 1rem;
       line-height: 1.55;
-      color: var(--text-mid);
-      opacity: 0.75;
+      color: var(--text);
+    }
+    body.lang-en .program-text {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.82rem;
+      line-height: 1.6;
     }
 
+    /* ── Contact card ── */
     .contact-card {
       background: linear-gradient(135deg, var(--green-dark), var(--green-mid));
       border: none;
@@ -336,48 +365,36 @@
       color: white;
     }
 
-    .contact-title-fr {
+    .contact-title {
       font-family: 'Cormorant Garamond', serif;
-      font-size: 1.5rem;
+      font-size: 1.6rem;
       font-weight: 400;
-      letter-spacing: 0.05em;
-      margin-bottom: 4px;
       color: var(--gold-light);
-    }
-
-    .contact-title-en {
-      font-size: 0.7rem;
-      letter-spacing: 0.2em;
-      text-transform: uppercase;
-      opacity: 0.6;
       margin-bottom: 20px;
     }
 
     .contact-link {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 12px;
       padding: 10px 0;
       border-bottom: 1px solid rgba(255,255,255,0.1);
       text-decoration: none;
-      color: white;
-      font-size: 0.85rem;
+      color: rgba(255,255,255,0.9);
+      font-size: 0.84rem;
       transition: color 0.2s;
     }
-
     .contact-link:last-child { border-bottom: none; }
-
     .contact-link:active { color: var(--gold-light); }
 
     .contact-icon {
-      width: 28px;
-      height: 28px;
+      width: 30px; height: 30px;
       border-radius: 8px;
       background: rgba(255,255,255,0.1);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 0.85rem;
+      font-size: 0.88rem;
       flex-shrink: 0;
     }
 
@@ -389,33 +406,29 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 0;
+      gap: 8px;
       z-index: 100;
-      background: rgba(250,246,239,0.92);
+      background: rgba(250,246,239,0.94);
       backdrop-filter: blur(12px);
       border-top: 1px solid rgba(184,151,90,0.2);
-      padding: 0 16px;
     }
 
     .nav-btn {
       background: none;
       border: none;
       cursor: pointer;
-      padding: 12px 20px;
+      padding: 10px 18px;
       display: flex;
       flex-direction: column;
       align-items: center;
       gap: 4px;
       opacity: 0.35;
       transition: opacity 0.25s;
-      -webkit-tap-highlight-color: transparent;
     }
-
     .nav-btn.active { opacity: 1; }
 
     .nav-dot {
-      width: 28px;
-      height: 28px;
+      width: 30px; height: 30px;
       border-radius: 50%;
       background: var(--cream-deep);
       border: 1.5px solid rgba(184,151,90,0.3);
@@ -423,8 +436,8 @@
       align-items: center;
       justify-content: center;
       transition: all 0.25s;
+      font-size: 0.85rem;
     }
-
     .nav-btn.active .nav-dot {
       background: var(--gold);
       border-color: var(--gold);
@@ -432,30 +445,12 @@
 
     .nav-label {
       font-size: 0.6rem;
-      letter-spacing: 0.12em;
+      letter-spacing: 0.1em;
       text-transform: uppercase;
       color: var(--text-mid);
       font-weight: 500;
     }
-
     .nav-btn.active .nav-label { color: var(--gold); }
-
-    .nav-icon {
-      font-size: 0.85rem;
-      line-height: 1;
-    }
-
-    /* progress bar */
-    .progress-bar {
-      position: fixed;
-      top: 64px;
-      left: 0;
-      height: 2px;
-      background: linear-gradient(90deg, var(--gold-light), var(--green-light));
-      z-index: 200;
-      transition: width 0.5s cubic-bezier(0.77, 0, 0.175, 1);
-    }
-
   </style>
 </head>
 <body>
@@ -463,116 +458,152 @@
   <!-- Header -->
   <header class="app-header">
     <div class="logo-text">Maison <span>Anbu</span></div>
+
+    <!-- FR / EN toggle pill -->
+    <div class="lang-toggle" role="group" aria-label="Language / Langue">
+      <div class="lang-slider"></div>
+      <button class="lang-btn active" id="btnFR" onclick="setLang('fr')" aria-pressed="true">FR</button>
+      <button class="lang-btn"        id="btnEN" onclick="setLang('en')" aria-pressed="false">EN</button>
+    </div>
   </header>
 
   <!-- Progress bar -->
-  <div class="progress-bar" id="progressBar" style="width: 33.33%"></div>
+  <div class="progress-bar" id="progressBar" style="width:33.33%"></div>
 
   <!-- Slider -->
   <div class="slider-wrapper" id="sliderWrapper">
     <div class="slider-track" id="sliderTrack">
 
-      <!-- ────────────── SLIDE 1 : COVER ────────────── -->
-      <div class="slide cover-slide">
+      <!-- ══════ SLIDE 1 : COVER ══════ -->
+      <div class="slide cover-slide slide-content">
 
-        <!-- SVG logo placeholder (hands + plant) -->
         <svg class="cover-emblem" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <!-- Simple hands/plant inspired by pamphlet icon -->
           <circle cx="50" cy="50" r="48" fill="rgba(184,151,90,0.08)" stroke="rgba(184,151,90,0.2)" stroke-width="1"/>
-          <!-- left hand -->
           <path d="M24 62 Q20 50 26 42 Q28 38 32 40 L36 52" stroke="#b8975a" stroke-width="2" fill="none" stroke-linecap="round"/>
-          <!-- right hand -->
           <path d="M76 62 Q80 50 74 42 Q72 38 68 40 L64 52" stroke="#b8975a" stroke-width="2" fill="none" stroke-linecap="round"/>
-          <!-- palms -->
           <path d="M24 62 Q30 72 50 74 Q70 72 76 62 L70 58 Q62 66 50 68 Q38 66 30 58 Z" fill="rgba(184,151,90,0.25)" stroke="#b8975a" stroke-width="1.5"/>
-          <!-- stem -->
           <line x1="50" y1="56" x2="50" y2="38" stroke="#4a6741" stroke-width="2" stroke-linecap="round"/>
-          <!-- leaves -->
           <path d="M50 38 Q42 28 44 20 Q52 26 50 38" fill="rgba(74,103,65,0.7)"/>
           <path d="M50 44 Q58 34 62 30 Q62 40 50 44" fill="rgba(138,171,122,0.8)"/>
           <path d="M50 48 Q40 40 38 34 Q46 34 50 48" fill="rgba(74,103,65,0.5)"/>
         </svg>
 
         <div class="cover-title">Maison</div>
-        <div class="cover-title" style="color: var(--gold); margin-top:-8px;">Anbu</div>
-        <div class="cover-subtitle">Montréal · Fondé en 2026</div>
+        <div class="cover-title" style="color:var(--gold);margin-top:-8px;">Anbu</div>
+
+        <div class="cover-sub">
+          <span class="t-fr">Montréal · Fondé en 2026</span>
+          <span class="t-en">Montreal · Founded in 2026</span>
+        </div>
 
         <div class="cover-divider"></div>
 
-        <p class="cover-tagline-fr">Affection, soin et compassion — au cœur de notre communauté.</p>
-        <p class="cover-tagline-en">Affection, care, and compassion — at the heart of our community.</p>
+        <p class="cover-tagline">
+          <span class="t-fr">Affection, soin et compassion — au cœur de notre communauté.</span>
+          <span class="t-en">Affection, care, and compassion — at the heart of our community.</span>
+        </p>
 
-        <div class="cover-year">Initiative communautaire à but non lucratif</div>
+        <div class="cover-year">
+          <span class="t-fr">Initiative communautaire à but non lucratif</span>
+          <span class="t-en">Community-based non-profit initiative</span>
+        </div>
 
         <div class="swipe-hint">
-          <span class="swipe-hint-text">Glisser pour explorer</span>
-          <div class="swipe-arrow">
-            <span></span><span></span><span></span>
-          </div>
+          <span class="swipe-hint-text">
+            <span class="t-fr">Glisser pour explorer</span>
+            <span class="t-en">Swipe to explore</span>
+          </span>
+          <div class="swipe-arrow"><span></span><span></span><span></span></div>
         </div>
 
       </div>
 
-      <!-- ────────────── SLIDE 2 : MISSION ────────────── -->
-      <div class="slide">
+      <!-- ══════ SLIDE 2 : MISSION ══════ -->
+      <div class="slide slide-content">
 
         <div class="card">
-          <div class="section-label">01 / Notre identité</div>
-          <div class="section-title-fr">Notre Mission</div>
-          <div class="section-title-en">Our Mission</div>
+          <div class="section-label">
+            <span class="t-fr">01 / Notre identité</span>
+            <span class="t-en">01 / Our identity</span>
+          </div>
+          <div class="section-title">
+            <span class="t-fr">Notre Mission</span>
+            <span class="t-en">Our Mission</span>
+          </div>
 
-          <p class="body-fr">La Maison Anbu est une initiative communautaire à but non lucratif en développement, basée à Montréal. Elle vise à soutenir des personnes vivant au Québec qui souhaitent prendre part à des initiatives communautaires favorisant le bien-être, l'intégration sociale et l'autonomisation, dans une perspective inclusive et non clinique.</p>
-          <p class="body-fr" style="margin-top:12px;">À travers des approches sociales, psychosociales et communautaires, la Maison Anbu cherche à favoriser l'autonomie, la résilience et le sentiment d'appartenance, tout en demeurant attentive aux réalités culturelles, sociales et migratoires des personnes et des communautés concernées.</p>
-
-          <p class="body-en" style="margin-top:16px;">Maison Anbu is a community-based, non-profit initiative in development, based in Montreal. It aims to support people living in Quebec who wish to take part in community initiatives that promote well-being, social integration, and empowerment, within an inclusive and non-clinical framework.</p>
-          <p class="body-en" style="margin-top:8px;">Through social, psychosocial, and community-based approaches, Maison Anbu seeks to foster autonomy, resilience, and a sense of belonging, while remaining attentive to the cultural, social, and migratory realities of individuals and communities.</p>
+          <p class="body-text">
+            <span class="t-fr">La Maison Anbu est une initiative communautaire à but non lucratif en développement, basée à Montréal. Elle vise à soutenir des personnes vivant au Québec qui souhaitent prendre part à des initiatives communautaires favorisant le bien-être, l'intégration sociale et l'autonomisation, dans une perspective inclusive et non clinique.</span>
+            <span class="t-en">Maison Anbu is a community-based, non-profit initiative in development, based in Montreal. It aims to support people living in Quebec who wish to take part in community initiatives that promote well-being, social integration, and empowerment, within an inclusive and non-clinical framework.</span>
+          </p>
+          <p class="body-text">
+            <span class="t-fr">À travers des approches sociales, psychosociales et communautaires, la Maison Anbu cherche à favoriser l'autonomie, la résilience et le sentiment d'appartenance, tout en demeurant attentive aux réalités culturelles, sociales et migratoires des personnes et des communautés concernées.</span>
+            <span class="t-en">Through social, psychosocial, and community-based approaches, Maison Anbu seeks to foster autonomy, resilience, and a sense of belonging, while remaining attentive to the cultural, social, and migratory realities of individuals and communities.</span>
+          </p>
         </div>
 
         <div class="card anbu-meaning">
           <span class="anbu-word">அன்பு</span>
-          <span class="section-label" style="margin-bottom:10px;">Le mot « Anbu »</span>
-          <p class="body-fr" style="font-size:0.95rem;">Le terme Anbu est d'origine tamoule et signifie <em>affection, soin et compassion</em>. Associé au mot Maison, il évoque des valeurs de soutien, d'accueil et d'appartenance.</p>
-          <p class="body-en" style="margin-top:10px; font-size:0.78rem;">The term Anbu comes from Tamil and refers to <em>affection, care, and compassion</em>. When paired with the word Maison, it evokes values of support, welcome, and belonging.</p>
+          <div class="section-label" style="margin-bottom:10px;">
+            <span class="t-fr">Le mot « Anbu »</span>
+            <span class="t-en">The word "Anbu"</span>
+          </div>
+          <p class="body-text" style="font-size:0.97rem;">
+            <span class="t-fr">Le terme Anbu est d'origine tamoule et signifie <em>affection, soin et compassion</em>. Associé au mot Maison, il évoque des valeurs de soutien, d'accueil et d'appartenance qui guident la vision communautaire de la Maison Anbu.</span>
+            <span class="t-en">The term Anbu comes from Tamil and refers to <em>affection, care, and compassion</em>. When paired with Maison, it evokes values of support, welcome, and belonging that guide the vision and community-based approach of Maison Anbu.</span>
+          </p>
         </div>
 
       </div>
 
-      <!-- ────────────── SLIDE 3 : PROGRAMS + CONTACT ────────────── -->
-      <div class="slide">
+      <!-- ══════ SLIDE 3 : INITIATIVES + CONTACT ══════ -->
+      <div class="slide slide-content">
 
         <div class="card">
-          <div class="section-label">02 / En cours de développement</div>
-          <div class="section-title-fr">Nos Initiatives</div>
-          <div class="section-title-en">Currently in Development</div>
+          <div class="section-label">
+            <span class="t-fr">02 / En cours de développement</span>
+            <span class="t-en">02 / Currently in development</span>
+          </div>
+          <div class="section-title">
+            <span class="t-fr">Nos Initiatives</span>
+            <span class="t-en">Our Initiatives</span>
+          </div>
 
           <div class="program-item">
             <div class="program-icon">🤝</div>
             <div>
-              <p class="program-fr">Cercles d'écoute et de dialogue communautaires axés sur le bien-être émotionnel et le soutien collectif, incluant des initiatives en lien avec la communauté Tamoule de Montréal.</p>
-              <p class="program-en">Community listening and dialogue circles focused on emotional well-being and collective support, including work connected to the Tamil community in Montreal.</p>
+              <p class="program-text">
+                <span class="t-fr">Cercles d'écoute et de dialogue communautaires axés sur le bien-être émotionnel et le soutien collectif, incluant des initiatives en lien avec la <strong>communauté Tamoule de Montréal</strong>.</span>
+                <span class="t-en">Community listening and dialogue circles focused on emotional well-being and collective support, including work connected to the <strong>Tamil community in Montreal</strong>.</span>
+              </p>
             </div>
           </div>
 
           <div class="program-item">
             <div class="program-icon">📋</div>
             <div>
-              <p class="program-fr">Des ateliers d'information et de sensibilisation visant à mieux comprendre certains systèmes sociaux, administratifs ou financiers, ainsi que les droits et ressources disponibles.</p>
-              <p class="program-en">Information and awareness workshops aimed at better understanding social, administrative, or financial systems, as well as available rights and resources.</p>
+              <p class="program-text">
+                <span class="t-fr">Des ateliers d'information et de sensibilisation visant à mieux comprendre certains systèmes sociaux, administratifs ou financiers, ainsi que les droits et ressources disponibles, sans offrir de conseils professionnels.</span>
+                <span class="t-en">Information and awareness workshops aimed at better understanding social, administrative, or financial systems, as well as available rights and resources, without providing professional advice.</span>
+              </p>
             </div>
           </div>
 
           <div class="program-item">
             <div class="program-icon">🌱</div>
             <div>
-              <p class="program-fr">Des collaborations exploratoires avec des partenaires communautaires locaux à Montréal.</p>
-              <p class="program-en">Exploratory collaborations with local community partners in Montreal.</p>
+              <p class="program-text">
+                <span class="t-fr">Des <strong>collaborations exploratoires</strong> avec des partenaires communautaires locaux à Montréal.</span>
+                <span class="t-en"><strong>Exploratory collaborations</strong> with local community partners in Montreal.</span>
+              </p>
             </div>
           </div>
         </div>
 
         <div class="contact-card">
-          <div class="contact-title-fr">Contactez-nous</div>
-          <div class="contact-title-en">Contact Us</div>
+          <div class="contact-title">
+            <span class="t-fr">Contactez-nous</span>
+            <span class="t-en">Contact Us</span>
+          </div>
 
           <a class="contact-link" href="mailto:maisonanbu@gmail.com">
             <div class="contact-icon">✉️</div>
@@ -592,7 +623,7 @@
           </a>
         </div>
 
-        <div style="height: 20px;"></div>
+        <div style="height:20px;"></div>
       </div>
 
     </div><!-- /slider-track -->
@@ -601,37 +632,65 @@
   <!-- Bottom nav -->
   <nav class="bottom-nav">
     <button class="nav-btn active" id="nav0" onclick="goTo(0)">
-      <div class="nav-dot"><span class="nav-icon">🏠</span></div>
-      <span class="nav-label">Accueil</span>
+      <div class="nav-dot">🏠</div>
+      <span class="nav-label">
+        <span class="t-fr">Accueil</span>
+        <span class="t-en">Home</span>
+      </span>
     </button>
     <button class="nav-btn" id="nav1" onclick="goTo(1)">
-      <div class="nav-dot"><span class="nav-icon">🌿</span></div>
-      <span class="nav-label">Mission</span>
+      <div class="nav-dot">🌿</div>
+      <span class="nav-label">
+        <span class="t-fr">Mission</span>
+        <span class="t-en">Mission</span>
+      </span>
     </button>
     <button class="nav-btn" id="nav2" onclick="goTo(2)">
-      <div class="nav-dot"><span class="nav-icon">✨</span></div>
-      <span class="nav-label">Initiatives</span>
+      <div class="nav-dot">✨</div>
+      <span class="nav-label">
+        <span class="t-fr">Initiatives</span>
+        <span class="t-en">Initiatives</span>
+      </span>
     </button>
   </nav>
 
   <script>
+    // ── Slide navigation ──
     let current = 0;
     const total = 3;
-    const track = document.getElementById('sliderTrack');
-    const progress = document.getElementById('progressBar');
+    const track   = document.getElementById('sliderTrack');
+    const progBar = document.getElementById('progressBar');
 
-    function goTo(index) {
-      current = index;
-      track.style.transform = `translateX(-${(100 / total) * index}%)`;
-      progress.style.width = `${((index + 1) / total) * 100}%`;
-      document.querySelectorAll('.nav-btn').forEach((btn, i) => {
-        btn.classList.toggle('active', i === index);
+    function goTo(idx) {
+      current = idx;
+      track.style.transform = `translateX(-${(100 / total) * idx}%)`;
+      progBar.style.width   = `${((idx + 1) / total) * 100}%`;
+      document.querySelectorAll('.nav-btn').forEach((b, i) => b.classList.toggle('active', i === idx));
+    }
+
+    // ── Language toggle ──
+    function setLang(lang) {
+      const body = document.body;
+      const isFR = lang === 'fr';
+
+      body.classList.toggle('lang-en', !isFR);
+      document.documentElement.lang = lang;
+
+      document.getElementById('btnFR').classList.toggle('active',  isFR);
+      document.getElementById('btnEN').classList.toggle('active', !isFR);
+      document.getElementById('btnFR').setAttribute('aria-pressed', String(isFR));
+      document.getElementById('btnEN').setAttribute('aria-pressed', String(!isFR));
+
+      // Re-trigger fade animation
+      document.querySelectorAll('.slide-content').forEach(el => {
+        el.style.animation = 'none';
+        void el.offsetHeight; // reflow
+        el.style.animation = '';
       });
     }
 
-    // ── Touch / swipe ──
+    // ── Touch swipe ──
     let startX = 0, startY = 0, isDragging = false;
-
     const wrapper = document.getElementById('sliderWrapper');
 
     wrapper.addEventListener('touchstart', e => {
@@ -643,9 +702,7 @@
     wrapper.addEventListener('touchmove', e => {
       const dx = e.touches[0].clientX - startX;
       const dy = e.touches[0].clientY - startY;
-      if (!isDragging && Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 8) {
-        isDragging = true;
-      }
+      if (!isDragging && Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 8) isDragging = true;
       if (isDragging) e.preventDefault();
     }, { passive: false });
 
@@ -654,7 +711,7 @@
       const dx = e.changedTouches[0].clientX - startX;
       if (Math.abs(dx) > 45) {
         if (dx < 0 && current < total - 1) goTo(current + 1);
-        else if (dx > 0 && current > 0) goTo(current - 1);
+        else if (dx > 0 && current > 0)   goTo(current - 1);
       }
       isDragging = false;
     });
@@ -668,14 +725,14 @@
       const dx = e.clientX - mouseStart;
       if (Math.abs(dx) > 45) {
         if (dx < 0 && current < total - 1) goTo(current + 1);
-        else if (dx > 0 && current > 0) goTo(current - 1);
+        else if (dx > 0 && current > 0)   goTo(current - 1);
       }
     });
 
     // ── Keyboard ──
     document.addEventListener('keydown', e => {
       if (e.key === 'ArrowRight' && current < total - 1) goTo(current + 1);
-      if (e.key === 'ArrowLeft' && current > 0) goTo(current - 1);
+      if (e.key === 'ArrowLeft'  && current > 0)        goTo(current - 1);
     });
   </script>
 </body>
